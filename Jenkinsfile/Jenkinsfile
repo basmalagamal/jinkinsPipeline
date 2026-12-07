@@ -1,16 +1,58 @@
-pipeline{
+pipeline {
     agent any
-    
-    stages{
-        stage('Hello one'){
-            steps{
-                echo "Hello world"
+
+    stages {
+        stage('Hello World') {
+            steps {
+                echo 'Hello World'
             }
         }
-        stage('Hello two'){
-            steps{
-                echo "Hello Nti"
+
+        stage('Run Script') {
+            steps {
+                sh '''
+                    chmod +x hello.sh
+                    ./hello.sh
+                '''
             }
+        }
+    }
+
+    post {
+        always {
+            echo 'Pipeline finished (success, failure, or aborted).'
+        }
+
+        success {
+            echo 'Pipeline executed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline failed!'
+
+            mail to: 'gbasmala04@gmail.com',
+                 subject: "Pipeline Failed: ${env.JOB_NAME}",
+                 body: """
+                 Pipeline Failed!
+
+                 Job: ${env.JOB_NAME}
+                 Build Number: ${env.BUILD_NUMBER}
+                 Build URL: ${env.BUILD_URL}
+                 """
+        }
+
+        aborted {
+            echo 'Pipeline was aborted!'
+
+            mail to: 'gbasmala04@gmail.com',
+                 subject: "Pipeline Aborted: ${env.JOB_NAME}",
+                 body: """
+                 Pipeline was Aborted!
+
+                 Job: ${env.JOB_NAME}
+                 Build Number: ${env.BUILD_NUMBER}
+                 Build URL: ${env.BUILD_URL}
+                 """
         }
     }
 }
