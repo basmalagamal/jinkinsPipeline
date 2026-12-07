@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -11,8 +12,8 @@ pipeline {
         stage('Run Script') {
             steps {
                 sh '''
-                    chmod +x hello.sh
-                    ./hello.sh
+                    chmod +x Jenkinsfile/hello.sh
+                    ./Jenkinsfile/hello.sh
                 '''
             }
         }
@@ -29,30 +30,10 @@ pipeline {
 
         failure {
             echo 'Pipeline failed!'
-
-            mail to: 'gbasmala04@gmail.com',
-                 subject: "Pipeline Failed: ${env.JOB_NAME}",
-                 body: """
-                 Pipeline Failed!
-
-                 Job: ${env.JOB_NAME}
-                 Build Number: ${env.BUILD_NUMBER}
-                 Build URL: ${env.BUILD_URL}
-                 """
         }
 
         aborted {
             echo 'Pipeline was aborted!'
-
-            mail to: 'gbasmala04@gmail.com',
-                 subject: "Pipeline Aborted: ${env.JOB_NAME}",
-                 body: """
-                 Pipeline was Aborted!
-
-                 Job: ${env.JOB_NAME}
-                 Build Number: ${env.BUILD_NUMBER}
-                 Build URL: ${env.BUILD_URL}
-                 """
         }
     }
 }
