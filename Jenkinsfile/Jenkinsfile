@@ -3,11 +3,22 @@ pipeline {
     agent any
 
     stages {
-        stage('Hello World') {
+        stage('Hello one') {
             steps {
                 echo 'Hello World'
             }
         }
+        stage('Hello two') {
+            steps {
+                echo 'Hello World'
+            }
+        }
+        stage('Hello three') {
+            steps {
+                echo 'Hello World'
+            }
+        }
+        
 
         stage('Run Script') {
             steps {
@@ -29,11 +40,19 @@ pipeline {
         }
 
         failure {
-            echo 'Pipeline failed!'
-        }
+    echo 'Pipeline failed!'
 
-        aborted {
-            echo 'Pipeline was aborted!'
-        }
+    mail to: 'basmalagamal2906@gmail.com',
+         subject: "Pipeline Failed: ${env.JOB_NAME}",
+         body: "Build: ${env.BUILD_NUMBER}\nURL: ${env.BUILD_URL}"
+}
+
+aborted {
+    echo 'Pipeline was aborted!'
+
+    mail to: 'basmalagamal2906@gmail.com',
+         subject: "Pipeline Aborted: ${env.JOB_NAME}",
+         body: "Build: ${env.BUILD_NUMBER}\nURL: ${env.BUILD_URL}"
+}
     }
 }
