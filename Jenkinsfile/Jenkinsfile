@@ -10,7 +10,7 @@ pipeline {
         }
         stage('Hello two') {
             steps {
-                echo 'Hello World'
+                ech 'Hello World'
             }
         }
         stage('Hello three') {
