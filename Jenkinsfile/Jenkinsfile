@@ -3,22 +3,32 @@ pipeline {
     agent any
 
     stages {
-        stage('Hello one') {
+        stage('Hello One') {
             steps {
-                echo 'Hello World'
+                echo 'Starting Jenkins Pipeline...'
             }
         }
-        stage('Hello two') {
+
+        stage('Hello Two') {
             steps {
-                ech 'Hello World'
+                echo 'Second stage is running...'
             }
         }
-        stage('Hello three') {
+
+        stage('Test Failure') {
             steps {
-                echo 'Hello World'
+                echo 'Testing failure notification...'
+
+                // Intentional failure for testing
+                sh 'exit 1'
             }
         }
-        
+
+        stage('Hello Three') {
+            steps {
+                echo 'This stage should not run.'
+            }
+        }
 
         stage('Run Script') {
             steps {
@@ -32,27 +42,43 @@ pipeline {
 
     post {
         always {
-            echo 'Pipeline finished (success, failure, or aborted).'
+            echo 'Pipeline execution finished.'
         }
 
         success {
-            echo 'Pipeline executed successfully!'
+            echo 'Pipeline succeeded!'
         }
 
         failure {
-    echo 'Pipeline failed!'
+            echo 'Pipeline failed! Sending notification...'
 
-    mail to: 'basmalagamal2906@gmail.com',
-         subject: "Pipeline Failed: ${env.JOB_NAME}",
-         body: "Build: ${env.BUILD_NUMBER}\nURL: ${env.BUILD_URL}"
-}
+            withCredentials([
+                usernamePassword(
+                    credentialsId: 'gmail-smtp',
+                    usernameVariable: 'GMAIL_USER',
+                    passwordVariable: 'GMAIL_APP_PASSWORD'
+                )
+            ]) {
+                withEnv(["EMAIL_RECEIVER=basmalagamal2906@gmail.com"]) {
+                    sh 'python3 Jenkinsfile/send_email.py'
+                }
+            }
+        }
 
-aborted {
-    echo 'Pipeline was aborted!'
+        aborted {
+            echo 'Pipeline aborted! Sending notification...'
 
-    mail to: 'basmalagamal2906@gmail.com',
-         subject: "Pipeline Aborted: ${env.JOB_NAME}",
-         body: "Build: ${env.BUILD_NUMBER}\nURL: ${env.BUILD_URL}"
-}
+            withCredentials([
+                usernamePassword(
+                    credentialsId: 'gmail-smtp',
+                    usernameVariable: 'GMAIL_USER',
+                    passwordVariable: 'GMAIL_APP_PASSWORD'
+                )
+            ]) {
+                withEnv(["EMAIL_RECEIVER=basmalagamal2906@gmail.com"]) {
+                    sh 'python3 Jenkinsfile/send_email.py'
+                }
+            }
+        }
     }
 }
